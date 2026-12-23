@@ -1,8 +1,19 @@
 import type { Metadata } from 'next';
+import { sharedOpenGraph } from '@/lib/metadata';
 import css from './NotFound.module.css';
 
+const title = '404 - Page not found | NoteHub';
+const description = 'Sorry, the page you are looking for does not exist in NoteHub.';
+
 export const metadata: Metadata = {
-  title: '404 - Page not found | NoteHub',
+  title,
+  description,
+  openGraph: {
+    ...sharedOpenGraph,
+    title,
+    description,
+    url: '/not-found',
+  },
 };
 
 const NotFound = () => {
