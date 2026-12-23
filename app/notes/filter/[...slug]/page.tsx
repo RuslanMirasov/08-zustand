@@ -1,3 +1,5 @@
+import type { Metadata } from 'next';
+import { SITE_NAME, sharedOpenGraph } from '@/lib/metadata';
 import { notFound } from 'next/navigation';
 import { QueryClient, HydrationBoundary, dehydrate } from '@tanstack/react-query';
 import { fetchNotes, PER_PAGE } from '@/lib/api';
@@ -17,6 +19,29 @@ const getTag = (slug: string[]): NoteTag | undefined => {
   if (isNoteTag(value)) return value;
 
   notFound();
+};
+
+export const generateMetadata = async ({
+  params,
+}: PageProps<'/notes/filter/[...slug]'>): Promise<Metadata> => {
+  const { slug } = await params;
+  const tag = getTag(slug);
+
+  const title = `${tag ?? 'All'} notes | ${SITE_NAME}`;
+  const description = tag
+    ? `Browse your notes filtered by the "${tag}" tag in ${SITE_NAME}.`
+    : `Browse all your notes in ${SITE_NAME}.`;
+
+  return {
+    title,
+    description,
+    openGraph: {
+      ...sharedOpenGraph,
+      title,
+      description,
+      url: `/notes/filter/${tag ?? 'all'}`,
+    },
+  };
 };
 
 const NotesByTagPage = async ({ params }: PageProps<'/notes/filter/[...slug]'>) => {
