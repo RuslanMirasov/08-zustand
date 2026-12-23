@@ -1,3 +1,6 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
 import { Formik, Form, Field, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -23,11 +26,8 @@ const validationSchema = Yup.object({
   tag: Yup.string().oneOf(TAGS, 'Invalid tag').required('Tag is required'),
 });
 
-interface NoteFormProps {
-  onClose: () => void;
-}
-
-export default function NoteForm({ onClose }: NoteFormProps) {
+export default function NoteForm() {
+  const router = useRouter();
   const queryClient = useQueryClient();
 
   const { mutate, isPending, isError } = useMutation({
@@ -38,10 +38,12 @@ export default function NoteForm({ onClose }: NoteFormProps) {
     },
   });
 
+  const handleClose = () => router.back();
+
   const handleSubmit = (values: NewNote) => {
     mutate(values, {
       onSuccess: () => {
-        onClose();
+        handleClose();
       },
     });
   };
@@ -80,7 +82,7 @@ export default function NoteForm({ onClose }: NoteFormProps) {
         {isError && <p className={css.error}>Failed to create note. Please try again.</p>}
 
         <div className={css.actions}>
-          <button type="button" className={css.cancelButton} onClick={onClose}>
+          <button type="button" className={css.cancelButton} onClick={handleClose}>
             Cancel
           </button>
           <button type="submit" className={css.submitButton} disabled={isPending}>
