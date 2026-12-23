@@ -20,6 +20,7 @@ export default function NoteForm() {
   const { mutate, status, isPending, isError } = useMutation({
     mutationFn: createNote,
     onSuccess: async () => {
+      clearDraft();
       await queryClient.invalidateQueries({ queryKey: ['notes'] });
       toast.success('Note created');
     },
@@ -28,12 +29,7 @@ export default function NoteForm() {
   const handleClose = () => router.back();
 
   const handleSubmit = () => {
-    mutate(draft, {
-      onSuccess: () => {
-        clearDraft();
-        handleClose();
-      },
-    });
+    mutate(draft, { onSuccess: handleClose });
   };
 
   return (
